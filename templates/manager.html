@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Manager</title>
+</head>
+<body>
+    <h1>Manage Books</h1>
+
+    <h2>{% if edit_book %}Edit Book{% else %}Add Book{% endif %}</h2>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% if edit_book %}
+        <input type="hidden" name="book_id" value="{{ edit_book.id }}">
+    {% endif %}
+
+    <input type="text" name="title"
+           placeholder="Title"
+           value="{{ edit_book.title|default:'' }}"
+           required><br><br>
+
+    <input type="text" name="author"
+           placeholder="Author"
+           value="{{ edit_book.author|default:'' }}"
+           required><br><br>
+
+     <textarea name="description" placeholder="Description" required></textarea><br><br>
+
+
+
+    <button type="submit">
+        {% if edit_book %}Update Book{% else %}Add Book{% endif %}
+    </button>
+</form>
+
+
+    <hr>
+
+    <h2>Existing Books</h2>
+<ul>
+{% for book in books %}
+    <li>
+        <strong>{{ book.title }}</strong><br>
+        {{ book.author }}<br>
+        {{ book.description }}<br>
+
+        <!-- EDIT -->
+        <a href="{% url 'manager' %}?edit={{ book.id }}">Edit</a>
+
+        <!-- DELETE -->
+        <form method="post" style="display:inline;">
+            {% csrf_token %}
+            <input type="hidden" name="delete_book" value="{{ book.id }}">
+            <button type="submit" onclick="return confirm('Are you sure?')">
+                Delete
+            </button>
+        </form>
+    </li>
+{% empty %}
+    <li>No books available</li>
+{% endfor %}
+</ul>
+
+</body>
+</html>
