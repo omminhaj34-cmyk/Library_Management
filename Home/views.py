@@ -1,11 +1,23 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import authenticate, login,logout
+from django.contrib.auth.models import User
+from django.contrib.auth.decorators import login_required
 from .models import Book
+from django.contrib.auth.decorators import user_passes_test
 
+
+# HOME PAGE
 def index(request):
     books = Book.objects.all()
     return render(request, 'index.html', {'books': books})
 
 
+def is_admin(user):
+    return user.is_staff or user.is_superuser
+
+
+@user_passes_test(is_admin)
+@login_required
 def manager(request):
     books = Book.objects.all()
     edit_book = None
@@ -43,3 +55,61 @@ def manager(request):
         'books': books,
         'edit_book': edit_book
     })
+
+
+
+def signup(request):
+    if request.method == "POST":
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password')
+
+        if password != confirm_password:
+            return render(request, 'signup.html', {
+                'error': 'Passwords do not match'
+            })
+
+        if User.objects.filter(username=username).exists():
+            return render(request, 'signup.html', {
+                'error': 'Username already exists'
+            })
+
+        User.objects.create_user(
+            username=username,
+            password=password
+        )
+        return redirect('signin')   # ✅ redirect ONLY after successful signup
+
+    return render(request, 'signup.html')  # ✅ this MUST exist
+
+
+
+def signin(request):
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(request, username=username, password=password)
+
+        if user is not None:
+            login(request, user)
+
+            # 🔴 ADMIN → MANAGER
+            if user.is_staff or user.is_superuser:
+                return redirect('manager')
+
+            # 🟢 NORMAL USER → INDEX
+            return redirect('index')
+
+        else:
+            return render(request, 'signin.html', {
+                'error': 'Invalid username or password'
+            })
+
+    return render(request, 'signin.html')
+
+def logout_view(request):
+    if request.method == 'POST':
+        logout(request)
+        return redirect('signin')
+ 

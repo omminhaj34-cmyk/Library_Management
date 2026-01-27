@@ -5,6 +5,15 @@
     <title>Library | Books</title>
 </head>
 <body>
+
+    
+   <form action="{% url 'logout' %}" method="post"
+      style="position: absolute; top: 10px; right: 15px;">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
+
+
     <h1>Library Book List</h1>
 
     <table border="1" cellpadding="10">
@@ -13,11 +22,13 @@
             <th>Author</th>
             <th>Description</th>
         </tr>
+
         <tr>
             <td>Clean Code</td>
             <td>Robert C. Martin</td>
             <td>Best practices for writing clean code</td>
         </tr>
+
         <tr>
             <td>Introduction to Algorithms</td>
             <td>CLRS</td>
@@ -25,8 +36,5 @@
         </tr>
     </table>
 
-    <br>
-    <a href="login.html">Login</a> |
-    <a href="signup.html">Signup</a>
 </body>
 </html>

@@ -5,6 +5,13 @@
     <title>Book Manager</title>
 </head>
 <body>
+    <form method="post"
+      action="{% url 'logout' %}"
+      style="position: fixed; top: 10px; right: 15px;">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+</form>
+
     <h1>Manage Books</h1>
 
     <h2>{% if edit_book %}Edit Book{% else %}Add Book{% endif %}</h2>
@@ -34,6 +41,7 @@
         {% if edit_book %}Update Book{% else %}Add Book{% endif %}
     </button>
 </form>
+
 
 
     <hr>
