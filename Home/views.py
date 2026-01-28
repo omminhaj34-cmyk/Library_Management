@@ -4,20 +4,18 @@ from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from .models import Book
 from django.contrib.auth.decorators import user_passes_test
-
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.views.decorators.http import require_POST
 
 # HOME PAGE
+@login_required(login_url='signin')
 def index(request):
     books = Book.objects.all()
     return render(request, 'index.html', {'books': books})
 
 
-def is_admin(user):
-    return user.is_staff or user.is_superuser
-
-
-@user_passes_test(is_admin)
-@login_required
+@login_required(login_url='signin')
+@user_passes_test(lambda u: u.is_staff or u.is_superuser)
 def manager(request):
     books = Book.objects.all()
     edit_book = None
@@ -58,6 +56,7 @@ def manager(request):
 
 
 
+
 def signup(request):
     if request.method == "POST":
         username = request.POST.get('username')
@@ -84,32 +83,37 @@ def signup(request):
 
 
 
+
+@login_required(login_url='signin')
+def index(request):
+    books = Book.objects.all()
+    return render(request, 'index.html', {'books': books})
+
+
+@login_required(login_url='signin')
+@user_passes_test(lambda u: u.is_staff)
+def manager(request):
+    books = Book.objects.all()
+    return render(request, 'manager.html', {'books': books})
+
+
 def signin(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        username = request.POST['username']
+        password = request.POST['password']
 
         user = authenticate(request, username=username, password=password)
-
-        if user is not None:
+        if user:
             login(request, user)
+            return redirect('manager' if user.is_staff else 'index')
 
-            # 🔴 ADMIN → MANAGER
-            if user.is_staff or user.is_superuser:
-                return redirect('manager')
-
-            # 🟢 NORMAL USER → INDEX
-            return redirect('index')
-
-        else:
-            return render(request, 'signin.html', {
-                'error': 'Invalid username or password'
-            })
+        return render(request, 'signin.html', {'error': 'Invalid credentials'})
 
     return render(request, 'signin.html')
 
+@require_POST
 def logout_view(request):
-    if request.method == 'POST':
-        logout(request)
-        return redirect('signin')
+    logout(request)
+    return redirect('signin')
+
  

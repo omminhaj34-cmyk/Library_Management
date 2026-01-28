@@ -115,8 +115,10 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
-LOGIN_URL = '/signin/'
-LOGIN_REDIRECT_URL = '/manager/'
-LOGOUT_REDIRECT_URL = '/signin/'
+LOGIN_URL = 'signin'
+LOGIN_REDIRECT_URL = 'index'
+LOGOUT_REDIRECT_URL = 'signin'
+
+STATIC_URL = '/static/'
+
 
